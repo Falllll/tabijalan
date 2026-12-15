@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalogue;
 
+use App\Modules\Catalogue\Contracts\CatalogueReader;
+use App\Modules\Catalogue\Reading\EloquentCatalogueReader;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -11,7 +13,7 @@ final class CatalogueServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(CatalogueReader::class, EloquentCatalogueReader::class);
     }
 
     public function boot(): void

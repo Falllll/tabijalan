@@ -6,6 +6,7 @@ namespace App\Modules\Catalogue\Http\Resources;
 
 use App\Modules\Catalogue\Models\Attraction;
 use App\Modules\Catalogue\Models\Destination;
+use App\Shared\Http\MoneyJson;
 use App\Shared\PriceTier;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

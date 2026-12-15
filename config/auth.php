@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Agencies\Models\Agency;
 
 return [
 
@@ -18,7 +19,8 @@ return [
     */
 
     'defaults' => [
-        'guard' => env('AUTH_GUARD', 'web'),
+        // API-only: agencies authenticate with Sanctum bearer tokens.
+        'guard' => env('AUTH_GUARD', 'sanctum'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
@@ -44,6 +46,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // With a provider set, Sanctum also checks that a token's owner is an Agency.
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'agencies',
+        ],
     ],
 
     /*
@@ -64,6 +72,11 @@ return [
     */
 
     'providers' => [
+        'agencies' => [
+            'driver' => 'eloquent',
+            'model' => Agency::class,
+        ],
+
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),

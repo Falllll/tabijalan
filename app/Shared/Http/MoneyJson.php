@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Catalogue\Http\Resources;
+namespace App\Shared\Http;
 
 use App\Shared\Currency;
+use App\Shared\Money;
 
 /**
  * The one money shape in every response: integer minor units, ISO currency, and an honest label.
- * Catalogue prices are approximate demo data, so they are marked "simulated" like every other price.
+ * Every price in this API is simulated or approximate demo data, so every one says so.
  */
 final class MoneyJson
 {
@@ -16,5 +17,11 @@ final class MoneyJson
     public static function of(int $amount, Currency $currency): array
     {
         return ['amount' => $amount, 'currency' => $currency->value, 'priceSource' => 'simulated'];
+    }
+
+    /** @return array{amount: int, currency: string, priceSource: string} */
+    public static function money(Money $money): array
+    {
+        return self::of($money->amount, $money->currency);
     }
 }

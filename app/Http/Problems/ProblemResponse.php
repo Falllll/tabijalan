@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Problems;
 
+use App\Shared\Problems\ProblemException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -50,6 +51,13 @@ final class ProblemResponse
                 'not-found',
                 'Not found.',
                 'The requested resource does not exist.',
+            ),
+            $exception instanceof ProblemException => self::make(
+                $exception->getStatusCode(),
+                $exception->slug,
+                $exception->title,
+                $exception->detail,
+                $exception->extra,
             ),
             $exception instanceof HttpExceptionInterface => self::fromHttpException($exception),
             default => self::make(
@@ -103,6 +111,9 @@ final class ProblemResponse
             // into an AccessDeniedHttpException before render callbacks run.
             $previous instanceof MissingAbilityException => 'This token lacks the required ability: '.implode(', ', self::stringList($previous->abilities())).'.',
             $status === 403 => 'This token is not allowed to perform this action.',
+            // The framework turns ModelNotFoundException into a NotFoundHttpException whose message
+            // names the model class and the id. Never echo it: a 404 must not reveal internals.
+            $status === 404 => 'The requested resource does not exist.',
             default => $message !== '' ? $message : $title,
         };
 

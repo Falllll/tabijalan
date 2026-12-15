@@ -15,6 +15,7 @@ final class DatabaseSeeder extends Seeder
     {
         $this->call([
             CatalogueSeeder::class,
+            FxRateSeeder::class,
         ]);
     }
 }
