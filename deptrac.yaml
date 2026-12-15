@@ -2,6 +2,11 @@ deptrac:
   paths:
     - ./app
   layers:
+    # Small value objects and pure functions every module may use (Currency, Money, geo distance).
+    - name: Shared
+      collectors:
+        - type: directory
+          value: app/Shared/.*
     - name: Agencies
       collectors:
         - type: directory
@@ -62,18 +67,22 @@ deptrac:
           must_not:
             - type: directory
               value: app/Modules/.*
+            - type: directory
+              value: app/Shared/.*
   ruleset:
+    # Shared depends on nothing; everything else may use it.
+    Shared: ~
     # Shared app code (HTTP kernel, error rendering, providers) may wire modules together.
-    App: [Agencies, CatalogueContracts, Catalogue, ConditionsContracts, Conditions, PricingContracts, Pricing, Planning, Webhooks]
+    App: [Shared, Agencies, CatalogueContracts, Catalogue, ConditionsContracts, Conditions, PricingContracts, Pricing, Planning, Webhooks]
     # Tenants, tokens, tiers, usage metering.
-    Agencies: ~
-    CatalogueContracts: ~
-    Catalogue: [CatalogueContracts]
-    ConditionsContracts: [CatalogueContracts]
-    Conditions: [ConditionsContracts, CatalogueContracts]
-    PricingContracts: ~
-    Pricing: [PricingContracts]
+    Agencies: [Shared]
+    CatalogueContracts: [Shared]
+    Catalogue: [Shared, CatalogueContracts]
+    ConditionsContracts: [Shared, CatalogueContracts]
+    Conditions: [Shared, ConditionsContracts, CatalogueContracts]
+    PricingContracts: [Shared]
+    Pricing: [Shared, PricingContracts]
     # The planner only sees contracts, never the concrete providers.
-    Planning: [Agencies, CatalogueContracts, ConditionsContracts, PricingContracts]
+    Planning: [Shared, Agencies, CatalogueContracts, ConditionsContracts, PricingContracts]
     # Webhooks listens to domain events and depends on nothing else.
-    Webhooks: ~
+    Webhooks: [Shared]

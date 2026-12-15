@@ -9,6 +9,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Exceptions\MissingAbilityException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -85,6 +86,8 @@ final class ProblemResponse
         $headers = self::stringHeaders($exception->getHeaders());
 
         [$slug, $title] = match ($status) {
+            401 => ['unauthenticated', 'Authentication required.'],
+            403 => ['forbidden', 'Not allowed.'],
             404 => ['not-found', 'Not found.'],
             405 => ['method-not-allowed', 'Method not allowed.'],
             429 => ['rate-limited', 'Too many requests.'],
@@ -92,11 +95,27 @@ final class ProblemResponse
         };
 
         $message = $exception->getMessage();
-        $detail = $status === 429
-            ? 'Rate limit exceeded. Retry after the number of seconds in the Retry-After header.'
-            : ($message !== '' ? $message : $title);
+        $previous = $exception->getPrevious();
+
+        $detail = match (true) {
+            $status === 429 => 'Rate limit exceeded. Retry after the number of seconds in the Retry-After header.',
+            // The framework turns AuthorizationException (and Sanctum's MissingAbilityException)
+            // into an AccessDeniedHttpException before render callbacks run.
+            $previous instanceof MissingAbilityException => 'This token lacks the required ability: '.implode(', ', self::stringList($previous->abilities())).'.',
+            $status === 403 => 'This token is not allowed to perform this action.',
+            default => $message !== '' ? $message : $title,
+        };
 
         return self::make($status, $slug, $title, $detail, [], $headers);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $values
+     * @return list<string>
+     */
+    private static function stringList(array $values): array
+    {
+        return array_values(array_filter($values, is_string(...)));
     }
 
     /**
