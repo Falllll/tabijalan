@@ -20,7 +20,7 @@ final class ProblemResponse
 {
     public const string CONTENT_TYPE = 'application/problem+json';
 
-    private const string TYPE_BASE = 'https://errors.travel-planner.local/';
+    private const string TYPE_BASE = 'urn:tabijalan:problem:';
 
     public static function fromThrowable(Throwable $exception, bool $debug): JsonResponse
     {

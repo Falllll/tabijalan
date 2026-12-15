@@ -26,7 +26,7 @@ it('returns problem+json with field errors for validation failures', function ()
         ->assertStatus(422)
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonPath('status', 422)
-        ->assertJsonPath('type', 'https://errors.travel-planner.local/validation-failed')
+        ->assertJsonPath('type', 'urn:tabijalan:problem:validation-failed')
         ->assertJsonStructure(['errors' => ['region']]);
 });
 
@@ -54,7 +54,7 @@ it('keeps rate limit headers on 429 problems', function (): void {
         ->assertStatus(429)
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertHeader('Retry-After')
-        ->assertJsonPath('type', 'https://errors.travel-planner.local/rate-limited');
+        ->assertJsonPath('type', 'urn:tabijalan:problem:rate-limited');
 });
 
 it('carries the request id on error responses too', function (): void {
