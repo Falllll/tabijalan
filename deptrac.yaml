@@ -1,0 +1,79 @@
+deptrac:
+  paths:
+    - ./app
+  layers:
+    - name: Agencies
+      collectors:
+        - type: directory
+          value: app/Modules/Agencies/.*
+    - name: CatalogueContracts
+      collectors:
+        - type: directory
+          value: app/Modules/Catalogue/Contracts/.*
+    - name: Catalogue
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Catalogue/.*
+          must_not:
+            - type: directory
+              value: app/Modules/Catalogue/Contracts/.*
+    - name: ConditionsContracts
+      collectors:
+        - type: directory
+          value: app/Modules/Conditions/Contracts/.*
+    - name: Conditions
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Conditions/.*
+          must_not:
+            - type: directory
+              value: app/Modules/Conditions/Contracts/.*
+    - name: PricingContracts
+      collectors:
+        - type: directory
+          value: app/Modules/Pricing/Contracts/.*
+    - name: Pricing
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/Modules/Pricing/.*
+          must_not:
+            - type: directory
+              value: app/Modules/Pricing/Contracts/.*
+    - name: Planning
+      collectors:
+        - type: directory
+          value: app/Modules/Planning/.*
+    - name: Webhooks
+      collectors:
+        - type: directory
+          value: app/Modules/Webhooks/.*
+    - name: App
+      collectors:
+        - type: bool
+          must:
+            - type: directory
+              value: app/.*
+          must_not:
+            - type: directory
+              value: app/Modules/.*
+  ruleset:
+    # Shared app code (HTTP kernel, error rendering, providers) may wire modules together.
+    App: [Agencies, CatalogueContracts, Catalogue, ConditionsContracts, Conditions, PricingContracts, Pricing, Planning, Webhooks]
+    # Tenants, tokens, tiers, usage metering.
+    Agencies: ~
+    CatalogueContracts: ~
+    Catalogue: [CatalogueContracts]
+    ConditionsContracts: [CatalogueContracts]
+    Conditions: [ConditionsContracts, CatalogueContracts]
+    PricingContracts: ~
+    Pricing: [PricingContracts]
+    # The planner only sees contracts, never the concrete providers.
+    Planning: [Agencies, CatalogueContracts, ConditionsContracts, PricingContracts]
+    # Webhooks listens to domain events and depends on nothing else.
+    Webhooks: ~
