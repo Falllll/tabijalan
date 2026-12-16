@@ -37,7 +37,7 @@ final class DestinationController
     public function show(string $slug): DestinationDetailResource
     {
         $destination = Destination::query()
-            ->with(['region', 'airport', 'attractions' => fn ($query) => $query->orderBy('name')])
+            ->with(['region', 'airport', 'photo', 'attractions' => fn ($query) => $query->orderBy('name')])
             ->where('slug', $slug)
             ->firstOrFail();
 

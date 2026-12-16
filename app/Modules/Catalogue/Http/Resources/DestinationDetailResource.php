@@ -34,12 +34,16 @@ final class DestinationDetailResource extends JsonResource
             'name' => $this->name,
             'region' => $this->region->code,
             'timezone' => $this->timezone,
+            'transportZone' => $this->transport_zone,
             'location' => ['latitude' => $this->latitude, 'longitude' => $this->longitude],
             'airport' => [
                 'code' => $this->airport->code,
                 'name' => $this->airport->name,
+                'isInternational' => $this->airport->is_international,
                 'location' => ['latitude' => $this->airport->latitude, 'longitude' => $this->airport->longitude],
             ],
+            // Unsplash cover photo with the required attribution; null without UNSPLASH_ACCESS_KEY or before photos:refresh.
+            'photo' => $this->photo?->toApi(),
             'tags' => $this->tags,
             'bestMonths' => $this->best_months,
             'dailyCostPerPerson' => $dailyCost,

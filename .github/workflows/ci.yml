@@ -15,6 +15,11 @@ jobs:
   quality:
     name: Pest, PHPStan, Pint, Deptrac
     runs-on: ubuntu-latest
+    # Tests fake every external API; these keep CI keyless and the SSRF guard on.
+    env:
+      UNSPLASH_ACCESS_KEY: ''
+      WEBHOOKS_ALLOW_PRIVATE_HOSTS: 'false'
+      CONDITIONS_FAKE: 'false'
     steps:
       - uses: actions/checkout@v4
 
@@ -36,6 +41,7 @@ jobs:
       - run: composer analyse
       - run: composer deptrac
       - run: composer test
+      - run: composer audit
 
   secrets:
     name: Secret scan (gitleaks)

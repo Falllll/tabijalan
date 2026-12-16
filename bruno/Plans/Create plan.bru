@@ -1,0 +1,40 @@
+meta {
+  name: Create plan
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/plans
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+  Idempotency-Key: bruno-create-0001
+}
+
+body {
+  {
+    "region": "JP",
+    "origin": "CGK",
+    "startDate": "{{startDate}}",
+    "days": 6,
+    "travellers": 2,
+    "budget": {
+      "amount": 60000000,
+      "currency": "IDR"
+    },
+    "interests": [
+      "culture",
+      "food"
+    ],
+    "pace": "normal",
+    "hotelTier": "mid"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data) { bru.setVar("planId", res.body.data.id); }
+}

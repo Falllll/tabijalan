@@ -38,11 +38,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $over_budget
  * @property string|null $risk_level null = not assessed
  * @property list<array{slug: string, name: string, days: int, score: int, reasons: list<string>}> $cities
+ * @property array{applied: string|null, originalHotelTier: string, hotelTier: string, originalCityCount: int, cityCount: int}|null $budget_fit
  * @property CarbonImmutable $quote_valid_until
+ * @property int|null $monitored_price_minor selling price the last price webhook (or the save) was based on
+ * @property CarbonImmutable|null $last_checked_at
  * @property PlanStatus $status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, PlanDay> $days
+ * @property-read Collection<int, PlanQuote> $quotes
  */
 #[ScopedBy([AgencyScope::class])]
 final class Plan extends Model
@@ -68,7 +72,10 @@ final class Plan extends Model
             'budget_minor' => 'integer',
             'over_budget' => 'boolean',
             'cities' => 'array',
+            'budget_fit' => 'array',
             'quote_valid_until' => 'immutable_datetime',
+            'monitored_price_minor' => 'integer',
+            'last_checked_at' => 'immutable_datetime',
             'status' => PlanStatus::class,
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
@@ -79,5 +86,11 @@ final class Plan extends Model
     public function days(): HasMany
     {
         return $this->hasMany(PlanDay::class)->orderBy('day_number');
+    }
+
+    /** @return HasMany<PlanQuote, $this> */
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(PlanQuote::class)->orderByDesc('replaced_at');
     }
 }

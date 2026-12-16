@@ -1,0 +1,14 @@
+meta {
+  name: Send test ping
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v1/webhooks/{{webhookId}}/test
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+}

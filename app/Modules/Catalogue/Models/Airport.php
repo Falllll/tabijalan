@@ -16,9 +16,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $region_id
  * @property float $latitude
  * @property float $longitude
+ * @property bool $is_international scheduled international passenger flights
+ * @property string|null $transport_zone ground-connected area; another zone needs a domestic flight
  * @property-read Region $region
  */
-#[Fillable(['code', 'name', 'region_id', 'latitude', 'longitude'])]
+#[Fillable(['code', 'name', 'region_id', 'latitude', 'longitude', 'is_international', 'transport_zone'])]
 final class Airport extends Model
 {
     use HasUuids;
@@ -26,7 +28,7 @@ final class Airport extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['latitude' => 'float', 'longitude' => 'float'];
+        return ['latitude' => 'float', 'longitude' => 'float', 'is_international' => 'boolean'];
     }
 
     /** @return BelongsTo<Region, $this> */

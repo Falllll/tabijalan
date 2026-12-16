@@ -11,12 +11,17 @@ use App\Shared\Currency;
 use App\Shared\GreatCircle;
 use App\Shared\Money;
 use App\Shared\PriceTier;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
  * Simulated prices. Deterministic: every random-looking factor comes from a SHA-256 hash of the
  * route key and date, never from rand(), so the same request always gets the same price.
  * Formula: base (+ per-km rate × great-circle distance) × season × daily jitter (±10%).
+ *
+ * With a PriceHistory (the app binding) the quote is the latest stored point of the route's series:
+ * the formula price is the series' base, moved by the hourly simulator (random walk + days-to-
+ * departure curve). The first quote of a route and date starts its series.
  */
 final class DummyPriceProvider implements PriceProvider
 {
@@ -40,7 +45,10 @@ final class DummyPriceProvider implements PriceProvider
         'USD' => ['budget' => 6000, 'mid' => 15000, 'luxury' => 40000],
     ];
 
-    public function __construct(private readonly Seasonality $seasonality) {}
+    public function __construct(
+        private readonly Seasonality $seasonality,
+        private readonly ?PriceHistory $history = null,
+    ) {}
 
     public function flight(RoutePoint $from, RoutePoint $to, DateTimeInterface $date): PriceQuote
     {
@@ -78,7 +86,13 @@ final class DummyPriceProvider implements PriceProvider
     {
         $jitterBps = 9000 + self::hashInt($routeKey.'|'.$date->format('Y-m-d')) % 2001;
 
-        return new PriceQuote($routeKey, $base->timesBasisPoints($seasonBps)->timesBasisPoints($jitterBps));
+        $formula = $base->timesBasisPoints($seasonBps)->timesBasisPoints($jitterBps);
+
+        if ($this->history === null) {
+            return new PriceQuote($routeKey, $formula);
+        }
+
+        return new PriceQuote($routeKey, $this->history->current($routeKey, CarbonImmutable::parse($date->format('Y-m-d'), 'UTC'), $formula));
     }
 
     private static function distanceKm(RoutePoint $from, RoutePoint $to): int

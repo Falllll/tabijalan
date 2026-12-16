@@ -1,0 +1,14 @@
+meta {
+  name: Delete webhook
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/v1/webhooks/{{webhookId}}
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+}

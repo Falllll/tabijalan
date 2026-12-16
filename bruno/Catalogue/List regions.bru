@@ -1,0 +1,14 @@
+meta {
+  name: List regions
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/regions
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+}

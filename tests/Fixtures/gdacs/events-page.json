@@ -1,0 +1,415 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "bbox": [
+                -27.2548,
+                -60.2537,
+                -27.2548,
+                -60.2537
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -27.2548,
+                    -60.2537
+                ]
+            },
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1582749,
+                "episodeid": 1752660,
+                "eventname": "",
+                "glide": "",
+                "name": "Earthquake in South Sandwich Islands Region",
+                "description": "Earthquake in South Sandwich Islands Region",
+                "htmldescription": "Green M 5.2 Earthquake in South Sandwich Islands Region at: 15 Dec 2026 14:11:57.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1582749&episodeid=1752660",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1582749&episodeid=1752660&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1582749"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "South Sandwich Islands Region",
+                "fromdate": "2026-12-15T14:11:57",
+                "todate": "2026-12-15T14:11:57",
+                "datemodified": "2026-12-15T14:52:06",
+                "iso3": "",
+                "source": "NEIC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [],
+                "severitydata": {
+                    "severity": 5.2,
+                    "severitytext": "Magnitude 5.2M, Depth:116.297km",
+                    "severityunit": "M"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                126.378,
+                1.2987,
+                126.378,
+                1.2987
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    126.378,
+                    1.2987
+                ]
+            },
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1582691,
+                "episodeid": 1752638,
+                "eventname": "",
+                "glide": "",
+                "name": "Earthquake in Indonesia",
+                "description": "Earthquake in Indonesia",
+                "htmldescription": "Green M 4.7 Earthquake in Indonesia at: 15 Dec 2026 05:15:06.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1582691&episodeid=1752638",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1582691&episodeid=1752638&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1582691"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Indonesia",
+                "fromdate": "2026-12-15T05:15:06",
+                "todate": "2026-12-15T05:15:06",
+                "datemodified": "2026-12-15T12:52:42",
+                "iso3": "IDN",
+                "source": "NEIC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [
+                    {
+                        "iso2": "ID",
+                        "iso3": "IDN",
+                        "countryname": "Indonesia"
+                    }
+                ],
+                "severitydata": {
+                    "severity": 4.7,
+                    "severitytext": "Magnitude 4.7M, Depth:39.524km",
+                    "severityunit": "M"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                129.6835,
+                26.1751,
+                129.6835,
+                26.1751
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    129.6835,
+                    26.1751
+                ]
+            },
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1582675,
+                "episodeid": 1752575,
+                "eventname": "",
+                "glide": "",
+                "name": "Earthquake in Ryukyu Islands, Japan",
+                "description": "Earthquake in Ryukyu Islands, Japan",
+                "htmldescription": "Green M 4.7 Earthquake in Ryukyu Islands, Japan at: 15 Dec 2026 02:19:59.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1582675&episodeid=1752575",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1582675&episodeid=1752575&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1582675"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Ryukyu Islands, Japan",
+                "fromdate": "2026-12-15T02:19:59",
+                "todate": "2026-12-15T02:19:59",
+                "datemodified": "2026-12-15T02:36:24",
+                "iso3": "",
+                "source": "NEIC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [
+                    {
+                        "iso2": "JP",
+                        "iso3": "JPN",
+                        "countryname": "Japan"
+                    }
+                ],
+                "severitydata": {
+                    "severity": 4.7,
+                    "severitytext": "Magnitude 4.7M, Depth:10km",
+                    "severityunit": "M"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                118.5908,
+                -8.2103,
+                118.5908,
+                -8.2103
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    118.5908,
+                    -8.2103
+                ]
+            },
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1582581,
+                "episodeid": 1752468,
+                "eventname": "",
+                "glide": "",
+                "name": "Earthquake in Indonesia",
+                "description": "Earthquake in Indonesia",
+                "htmldescription": "Green M 4.6 Earthquake in Indonesia at: 14 Dec 2026 11:06:45.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1582581&episodeid=1752468",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1582581&episodeid=1752468&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1582581"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Indonesia",
+                "fromdate": "2026-12-14T11:06:45",
+                "todate": "2026-12-14T11:06:45",
+                "datemodified": "2026-12-14T11:47:02",
+                "iso3": "IDN",
+                "source": "NEIC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [
+                    {
+                        "iso2": "ID",
+                        "iso3": "IDN",
+                        "countryname": "Indonesia"
+                    }
+                ],
+                "severitydata": {
+                    "severity": 4.6,
+                    "severitytext": "Magnitude 4.6M, Depth:10km",
+                    "severityunit": "M"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                140.8369,
+                33.2576,
+                140.8369,
+                33.2576
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    140.8369,
+                    33.2576
+                ]
+            },
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1582577,
+                "episodeid": 1752461,
+                "eventname": "",
+                "glide": "",
+                "name": "Earthquake in Japan",
+                "description": "Earthquake in Japan",
+                "htmldescription": "Green M 4.8 Earthquake in Japan at: 14 Dec 2026 08:56:37.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1582577&episodeid=1752461",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1582577&episodeid=1752461&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1582577"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Japan",
+                "fromdate": "2026-12-14T08:56:37",
+                "todate": "2026-12-14T08:56:37",
+                "datemodified": "2026-12-14T09:45:44",
+                "iso3": "JPN",
+                "source": "NEIC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [
+                    {
+                        "iso2": "JP",
+                        "iso3": "JPN",
+                        "countryname": "Japan"
+                    }
+                ],
+                "severitydata": {
+                    "severity": 4.8,
+                    "severitytext": "Magnitude 4.8M, Depth:52.915km",
+                    "severityunit": "M"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                127.3932,
+                -14.0271,
+                127.3932,
+                -14.0271
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    127.3932,
+                    -14.0271
+                ]
+            },
+            "properties": {
+                "eventtype": "WF",
+                "eventid": 1034460,
+                "episodeid": 4,
+                "eventname": "",
+                "glide": "",
+                "name": "Forest fires in Australia",
+                "description": "Forest fires in Australia",
+                "htmldescription": "Green Forest fires in Australia from: 12 Dec 2026 to: 15 Dec 2026.",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034460&episodeid=4",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1034460&episodeid=4&eventtype=WF",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034460"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 0.5,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Australia",
+                "fromdate": "2026-12-12T00:00:00",
+                "todate": "2026-12-15T00:00:00",
+                "datemodified": "2026-12-15T12:04:06",
+                "iso3": "AUS",
+                "source": "GWIS",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "affectedcountries": [
+                    {
+                        "iso2": "AU",
+                        "iso3": "AUS",
+                        "countryname": "Australia"
+                    }
+                ],
+                "severitydata": {
+                    "severity": 10152,
+                    "severitytext": "Green impact for forestfire in 10152 ha",
+                    "severityunit": "ha"
+                }
+            }
+        },
+        {
+            "type": "Feature",
+            "bbox": [
+                -165.8,
+                -11.3,
+                -165.8,
+                -11.3
+            ],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -165.8,
+                    -11.3
+                ]
+            },
+            "properties": {
+                "eventtype": "TC",
+                "eventid": 1001356,
+                "episodeid": 8,
+                "eventname": "YANI-26",
+                "glide": "",
+                "name": "Tropical Cyclone YANI-26",
+                "description": "Tropical Cyclone YANI-26",
+                "htmldescription": "Green Tropical Cyclone YANI-26 in Cook Islands from: 11 Dec 2026  to: 15 Dec 2026 .",
+                "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png",
+                "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png",
+                "url": {
+                    "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=1001356&episodeid=8",
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1001356&episodeid=8&eventtype=TC",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=TC&eventid=1001356"
+                },
+                "alertlevel": "Green",
+                "alertscore": 1,
+                "episodealertlevel": "Green",
+                "episodealertscore": 1,
+                "istemporary": "false",
+                "iscurrent": "true",
+                "country": "Cook Islands",
+                "fromdate": "2026-12-11T18:00:00",
+                "todate": "2026-12-15T06:00:00",
+                "datemodified": "2026-12-15T13:52:29",
+                "iso3": "COK",
+                "source": "JTWC",
+                "sourceid": "",
+                "polygonlabel": "Centroid",
+                "Class": "Point_Centroid",
+                "countryonland": "",
+                "affectedcountries": [],
+                "severitydata": {
+                    "severity": 157.4064,
+                    "severitytext": "Hurricane/Typhoon > 74 mph (maximum wind speed of 157 km/h)",
+                    "severityunit": "km/h"
+                }
+            }
+        }
+    ],
+    "bbox": null
+}

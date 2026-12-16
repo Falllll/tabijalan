@@ -1,0 +1,14 @@
+meta {
+  name: Show destination
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/destinations/kyoto
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+}

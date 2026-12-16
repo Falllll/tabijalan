@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\LimitRequestBody;
 use App\Http\Problems\ProblemResponse;
+use App\Modules\Agencies\Http\Middleware\RecordUsage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AssignRequestId::class);
+
+        // Every /v1 route: a 64 KB body limit, and usage metering (terminable, after the response).
+        $middleware->api(append: [LimitRequestBody::class, RecordUsage::class]);
 
         $middleware->alias([
             'abilities' => CheckAbilities::class,

@@ -1,0 +1,14 @@
+meta {
+  name: Reprice plan
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/v1/plans/{{planId}}/reprice
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+}

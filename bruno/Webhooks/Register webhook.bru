@@ -1,0 +1,29 @@
+meta {
+  name: Register webhook
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/webhooks
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+body {
+  {
+    "url": "https://example.com/tabijalan-webhooks",
+    "events": [
+      "plan.risk_changed",
+      "plan.price_changed"
+    ]
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data) { bru.setVar("webhookId", res.body.data.id); }
+}

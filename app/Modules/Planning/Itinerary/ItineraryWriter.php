@@ -25,7 +25,9 @@ interface ItineraryWriter
      * Why a city was chosen.
      *
      * @param  list<string>  $matchedInterests
+     * @param  bool  $hazardsAssessed  the alert feed has answered, so "no active alerts" is meaningful
+     * @param  array{type: string, level: string}|null  $alert  the highest alert or advisory over the trip dates
      * @return list<string>
      */
-    public function cityReasons(array $matchedInterests, bool $inSeason, bool $lowCost, Locale $locale): array;
+    public function cityReasons(array $matchedInterests, bool $inSeason, bool $lowCost, Locale $locale, bool $hazardsAssessed = false, ?array $alert = null): array;
 }

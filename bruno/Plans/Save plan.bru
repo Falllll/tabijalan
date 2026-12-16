@@ -1,0 +1,22 @@
+meta {
+  name: Save plan
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/v1/plans/{{planId}}
+}
+
+headers {
+  Accept: application/json
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+body {
+  {
+    "status": "saved",
+    "externalRef": "CRM-1001"
+  }
+}

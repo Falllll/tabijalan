@@ -31,11 +31,33 @@ final class EloquentCatalogueReader implements CatalogueReader
         return $airport === null ? null : self::airportData($airport);
     }
 
+    public function airportsInRegion(string $regionCode): array
+    {
+        return array_values(Airport::query()
+            ->with('region')
+            ->whereHas('region', fn ($query) => $query->where('code', $regionCode))
+            ->orderBy('code')
+            ->get()
+            ->map(fn (Airport $airport): AirportData => self::airportData($airport))
+            ->all());
+    }
+
     public function destinationsInRegion(string $regionCode): array
+    {
+        return $this->destinations($regionCode);
+    }
+
+    public function allDestinations(): array
+    {
+        return $this->destinations(null);
+    }
+
+    /** @return list<DestinationData> */
+    private function destinations(?string $regionCode): array
     {
         return array_values(Destination::query()
             ->with(['region', 'airport.region', 'attractions' => fn ($query) => $query->orderBy('name')])
-            ->whereHas('region', fn ($query) => $query->where('code', $regionCode))
+            ->when($regionCode !== null, fn ($query) => $query->whereHas('region', fn ($q) => $q->where('code', $regionCode)))
             ->orderBy('slug')
             ->get()
             ->map(fn (Destination $destination): DestinationData => new DestinationData(
@@ -59,13 +81,15 @@ final class EloquentCatalogueReader implements CatalogueReader
                     durationMinutes: $attraction->duration_minutes,
                     ticketMinor: $attraction->ticket_minor,
                 ))->all()),
+                transportZone: $destination->transport_zone,
+                rainyDaysByMonth: array_map(fn (int $month): int => $destination->climateNormal($month)['rainyDays'], array_combine(range(1, 12), range(1, 12))),
             ))
             ->all());
     }
 
     private static function airportData(Airport $airport): AirportData
     {
-        return new AirportData($airport->code, $airport->name, $airport->region->code, $airport->latitude, $airport->longitude);
+        return new AirportData($airport->code, $airport->name, $airport->region->code, $airport->latitude, $airport->longitude, $airport->is_international, $airport->transport_zone);
     }
 
     /**

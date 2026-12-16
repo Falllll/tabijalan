@@ -16,6 +16,8 @@ final class DatabaseSeeder extends Seeder
         $this->call([
             CatalogueSeeder::class,
             FxRateSeeder::class,
+            AdvisorySeeder::class,
+            PriceHistorySeeder::class,
         ]);
     }
 }

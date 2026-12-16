@@ -38,7 +38,7 @@ final readonly class TemplateItineraryWriter implements ItineraryWriter
         return $this->text('item.'.$kind, $parameters, $locale);
     }
 
-    public function cityReasons(array $matchedInterests, bool $inSeason, bool $lowCost, Locale $locale): array
+    public function cityReasons(array $matchedInterests, bool $inSeason, bool $lowCost, Locale $locale, bool $hazardsAssessed = false, ?array $alert = null): array
     {
         $reasons = [];
 
@@ -54,6 +54,15 @@ final readonly class TemplateItineraryWriter implements ItineraryWriter
             $reasons[] = $this->text('reason.low_cost', [], $locale);
         }
 
+        if ($alert !== null) {
+            $reasons[] = $this->text('reason.alert_nearby', [
+                'level' => $this->text('level.'.$alert['level'], [], $locale),
+                'type' => $this->optionalText('hazard.'.$alert['type'], $locale) ?? str_replace('_', ' ', $alert['type']),
+            ], $locale);
+        } elseif ($hazardsAssessed) {
+            $reasons[] = $this->text('reason.no_alerts', [], $locale);
+        }
+
         return $reasons;
     }
 
@@ -67,6 +76,13 @@ final readonly class TemplateItineraryWriter implements ItineraryWriter
         $last = array_pop($items);
 
         return implode(', ', $items).' '.$this->text('and', [], $locale).' '.$last;
+    }
+
+    private function optionalText(string $key, Locale $locale): ?string
+    {
+        $line = $this->translator->get('itinerary.'.$key, [], $locale->value);
+
+        return is_string($line) && $line !== 'itinerary.'.$key ? $line : null;
     }
 
     /** @param  array<string, string|int>  $replace */

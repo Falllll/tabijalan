@@ -13,14 +13,18 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  */
 final class ProblemException extends HttpException
 {
-    /** @param  array<string, mixed>  $extra */
+    /**
+     * @param  array<string, mixed>  $extra
+     * @param  array<string, string>  $headers  e.g. Retry-After
+     */
     public function __construct(
         int $status,
         public readonly string $slug,
         public readonly string $title,
         public readonly string $detail,
         public readonly array $extra = [],
+        array $headers = [],
     ) {
-        parent::__construct($status, $detail);
+        parent::__construct($status, $detail, null, $headers);
     }
 }

@@ -19,6 +19,7 @@ it('protects every /v1 route with auth:sanctum and a token ability', function ()
 
         expect(in_array('auth:sanctum', $middleware, true))->toBeTrue("{$route->uri()} must require auth:sanctum")
             ->and(collect($middleware)->contains(fn (string $m): bool => str_starts_with($m, 'abilities:') || str_starts_with($m, 'ability:')))
-            ->toBeTrue("{$route->uri()} must check a token ability");
+            ->toBeTrue("{$route->uri()} must check a token ability")
+            ->and(in_array('throttle:agency', $middleware, true))->toBeTrue("{$route->uri()} must be rate limited per agency");
     }
 });

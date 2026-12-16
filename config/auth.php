@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use App\Modules\Agencies\Models\Agency;
 
 return [
@@ -21,7 +20,8 @@ return [
     'defaults' => [
         // API-only: agencies authenticate with Sanctum bearer tokens.
         'guard' => env('AUTH_GUARD', 'sanctum'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
+        // No passwords: there are no user accounts, only agency tokens.
+        'passwords' => null,
     ],
 
     /*
@@ -42,10 +42,6 @@ return [
     */
 
     'guards' => [
-        'web' => [
-            'driver' => 'session',
-            'provider' => 'users',
-        ],
 
         // With a provider set, Sanctum also checks that a token's owner is an Agency.
         'sanctum' => [
@@ -77,15 +73,6 @@ return [
             'model' => Agency::class,
         ],
 
-        'users' => [
-            'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
-        ],
-
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
     ],
 
     /*
@@ -107,14 +94,7 @@ return [
     |
     */
 
-    'passwords' => [
-        'users' => [
-            'provider' => 'users',
-            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
-            'throttle' => 60,
-        ],
-    ],
+    'passwords' => [],
 
     /*
     |--------------------------------------------------------------------------

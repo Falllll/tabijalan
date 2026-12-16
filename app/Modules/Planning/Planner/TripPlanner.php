@@ -9,6 +9,10 @@ use App\Modules\Catalogue\Contracts\AttractionData;
 use App\Modules\Catalogue\Contracts\CatalogueReader;
 use App\Modules\Catalogue\Contracts\DestinationData;
 use App\Modules\Catalogue\Contracts\Tag;
+use App\Modules\Conditions\Contracts\AlertLevel;
+use App\Modules\Conditions\Contracts\ConditionsReader;
+use App\Modules\Conditions\Contracts\DayConditions;
+use App\Modules\Conditions\Contracts\RiskLevel;
 use App\Modules\Planning\Enums\ItemKind;
 use App\Modules\Planning\Itinerary\DayContext;
 use App\Modules\Planning\Itinerary\ItineraryWriter;
@@ -18,19 +22,21 @@ use App\Modules\Pricing\Contracts\RoutePoint;
 use App\Shared\GreatCircle;
 use App\Shared\Money;
 use App\Shared\Problems\ProblemException;
+use Carbon\CarbonImmutable;
 use LogicException;
 
 /**
- * The deterministic planner (DESIGN.md §3, steps 1-5 and 7, with the M2 limits):
+ * The deterministic planner (DESIGN.md §3, steps 1-5 and 7):
  *
  *  1. candidates: destinations in the region matching at least one interest
- *  2. score 0-85: interest 40 + season fit 20 + cost 25 (weather and risk are not assessed until M3)
+ *  2. score 0-100: interest 40 + season fit 20 + weather 15 + cost 25, minus risk (red 25, orange 12)
  *  3. city count from the pace
  *  4. route: start nearest the arrival airport, then nearest neighbour
- *  5. days: flights, intercity moves, hotel nights, meals, attractions by tag match, free time
+ *  5. days: flights, intercity moves, hotel nights, meals, attractions by tag match (indoor first on
+ *     rainy days), free time; every day carries its weather, risk and flags
  *  7. reasons for every chosen city
  *
- * Budget fitting (step 6) waits for M4: an expensive plan is only flagged overBudget.
+ * Budget fitting (step 6) lives in BudgetFitter, which calls this planner again with other options.
  */
 final readonly class TripPlanner
 {
@@ -40,6 +46,12 @@ final readonly class TripPlanner
 
     private const int COST_POINTS = 25;
 
+    private const int WEATHER_POINTS = 15;
+
+    private const int RED_ALERT_PENALTY = 25;
+
+    private const int ORANGE_ALERT_PENALTY = 12;
+
     /** Cost points at or above this count as "lower daily costs" in the reasons. */
     private const int LOW_COST_REASON_THRESHOLD = 20;
 
@@ -48,6 +60,7 @@ final readonly class TripPlanner
         private PriceProvider $prices,
         private FxConverter $fx,
         private ItineraryWriter $writer,
+        private ConditionsReader $conditions,
     ) {}
 
     public function plan(PlanInput $input): DraftPlan
@@ -57,9 +70,18 @@ final readonly class TripPlanner
         $origin = $this->catalogue->airport($input->originCode)
             ?? throw new LogicException("Airport {$input->originCode} passed validation but does not exist.");
 
-        $cities = $this->chooseCities($input);
-        $route = $this->orderRoute($cities, $origin);
-        $days = $this->buildDays($input, $route, $origin);
+        $gateways = new Gateways($origin, $input->regionCode, $this->catalogue->airportsInRegion($input->regionCode));
+
+        [$cities, $conditions] = $this->chooseCities($input);
+        $route = $this->orderRoute($cities, $origin, $gateways);
+        $days = $this->buildDays($input, $route, $origin, $conditions, $gateways);
+
+        $risk = null;
+        $assessed = true;
+        foreach ($days as $day) {
+            $assessed = $assessed && $day->conditions?->risk !== null;
+            $risk = RiskLevel::highest($risk, $day->conditions?->risk);
+        }
 
         $currency = $input->budget->currency;
         $cost = Money::zero($currency);
@@ -84,13 +106,16 @@ final readonly class TripPlanner
             budgetGap: $overBudget ? $sellingPrice->minus($input->budget) : Money::zero($currency),
             cities: $route,
             days: $days,
+            // One day without an assessment makes the whole plan "not assessed": never report low by omission.
+            riskLevel: $assessed ? $risk : null,
         );
     }
 
     /**
      * Steps 1-3 and 7: score candidates and keep the best, each with a share of the days.
      *
-     * @return list<CityChoice> in score order
+     * @return array{0: list<CityChoice>, 1: array<string, array<string, DayConditions>>} cities in score
+     *                                                                                    order, conditions by slug and date
      */
     private function chooseCities(PlanInput $input): array
     {
@@ -112,8 +137,11 @@ final readonly class TripPlanner
         $cheapest = min($dailyCosts);
         $dearest = max($dailyCosts);
         $tripMonths = $this->tripMonths($input);
+        $tripDates = $this->tripDates($input);
+        $hazardsAssessed = $this->conditions->hazardsAssessed();
 
         $scored = [];
+        $conditions = [];
         foreach ($candidates as $destination) {
             $matched = $this->matchedInterests($destination, $input->interests);
             $interestPoints = Money::divideRoundHalfUp(self::INTEREST_POINTS * count($matched), count($input->interests));
@@ -128,14 +156,26 @@ final readonly class TripPlanner
                 ? self::COST_POINTS
                 : Money::divideRoundHalfUp(self::COST_POINTS * ($dearest - $destination->dailyCost($input->hotelTier)), $dearest - $cheapest);
 
+            $days = $this->conditions->forDestination($destination, $tripDates);
+            $conditions[$destination->slug] = $days;
+            $weatherPoints = $this->weatherPoints($destination, $days);
+            $alert = $this->highestAlert($days);
+            $riskPenalty = match ($alert['level'] ?? null) {
+                AlertLevel::Red => self::RED_ALERT_PENALTY,
+                AlertLevel::Orange => self::ORANGE_ALERT_PENALTY,
+                default => 0,
+            };
+
             $scored[] = [
                 'destination' => $destination,
-                'score' => $interestPoints + $seasonPoints + $costPoints,
+                'score' => max(0, $interestPoints + $seasonPoints + $weatherPoints + $costPoints - $riskPenalty),
                 'reasons' => $this->writer->cityReasons(
                     array_map(fn (Tag $tag): string => $tag->value, $matched),
                     $seasonPoints > 0,
                     $costPoints >= self::LOW_COST_REASON_THRESHOLD,
                     $input->locale,
+                    $hazardsAssessed,
+                    $alert === null ? null : ['type' => $alert['type'], 'level' => $alert['level']->value],
                 ),
             ];
         }
@@ -143,7 +183,7 @@ final readonly class TripPlanner
         // Highest score first; slug breaks ties so the choice never depends on row order.
         usort($scored, fn (array $a, array $b): int => [$b['score'], $a['destination']->slug] <=> [$a['score'], $b['destination']->slug]);
 
-        $chosen = array_slice($scored, 0, min(count($scored), $input->pace->cityCount($input->days)));
+        $chosen = array_slice($scored, 0, min(count($scored), $input->pace->cityCount($input->days), $input->maxCities ?? PHP_INT_MAX));
         $count = count($chosen);
         $baseDays = intdiv($input->days, $count);
         $extraDays = $input->days % $count;
@@ -154,19 +194,70 @@ final readonly class TripPlanner
             $cities[] = new CityChoice($row['destination'], $row['score'], $baseDays + ($index < $extraDays ? 1 : 0), $row['reasons']);
         }
 
-        return $cities;
+        return [$cities, $conditions];
     }
 
     /**
-     * Step 4: the arrival airport is the chosen cities' airport nearest the origin; the route starts at
-     * the city nearest that airport and continues to the nearest unvisited city.
+     * Weather 0-15: fewer rainy days score higher. A day with a stored forecast counts as rainy when
+     * its precipitation probability is >= 60; a day beyond the forecast counts its month's climate
+     * normal (rainy days / days in month).
+     *
+     * @param  array<string, DayConditions>  $days
+     */
+    private function weatherPoints(DestinationData $destination, array $days): int
+    {
+        if ($days === []) {
+            return self::WEATHER_POINTS;
+        }
+
+        $rainyBps = 0;
+        foreach ($days as $date => $day) {
+            if ($day->weather !== null) {
+                $rainyBps += $day->isRainy() ? 10000 : 0;
+
+                continue;
+            }
+
+            $moment = CarbonImmutable::parse($date);
+            $rainyDays = $destination->rainyDaysByMonth[$moment->month] ?? 0;
+            $rainyBps += Money::divideRoundHalfUp(10000 * min($rainyDays, $moment->daysInMonth), $moment->daysInMonth);
+        }
+
+        $averageBps = Money::divideRoundHalfUp($rainyBps, count($days));
+
+        return Money::divideRoundHalfUp(self::WEATHER_POINTS * (10000 - $averageBps), 10000);
+    }
+
+    /**
+     * The highest alert or advisory over the trip dates.
+     *
+     * @param  array<string, DayConditions>  $days
+     * @return array{type: string, level: AlertLevel}|null
+     */
+    private function highestAlert(array $days): ?array
+    {
+        $highest = null;
+        foreach ($days as $day) {
+            $flag = $day->highestAlert();
+            if ($flag?->level !== null && ($highest === null || $flag->level->rank() > $highest['level']->rank())) {
+                $highest = ['type' => $flag->type, 'level' => $flag->level];
+            }
+        }
+
+        return $highest;
+    }
+
+    /**
+     * Step 4: the arrival airport is the chosen cities' gateway nearest the origin (an international
+     * airport when the origin is abroad); the route starts at the city nearest that airport and
+     * continues to the nearest unvisited city.
      *
      * @param  list<CityChoice>  $cities
      * @return list<CityChoice>
      */
-    private function orderRoute(array $cities, AirportData $origin): array
+    private function orderRoute(array $cities, AirportData $origin, Gateways $gateways): array
     {
-        $arrival = $this->nearestAirport($cities, $origin);
+        $arrival = $this->nearestAirport($cities, $origin, $gateways);
         $remaining = $cities;
         $route = [];
         [$latitude, $longitude] = [$arrival->latitude, $arrival->longitude];
@@ -194,14 +285,15 @@ final readonly class TripPlanner
      * Step 5.
      *
      * @param  list<CityChoice>  $route
+     * @param  array<string, array<string, DayConditions>>  $conditions  by slug and date
      * @return list<DraftDay>
      */
-    private function buildDays(PlanInput $input, array $route, AirportData $origin): array
+    private function buildDays(PlanInput $input, array $route, AirportData $origin, array $conditions, Gateways $gateways): array
     {
         $currency = $input->budget->currency;
         $rooms = intdiv($input->travellers + 1, 2);
         $originPoint = new RoutePoint($origin->code, $origin->regionCode, $origin->latitude, $origin->longitude);
-        $arrivalAirport = $this->nearestAirport($route, $origin);
+        $arrivalAirport = $this->nearestAirport($route, $origin, $gateways);
 
         $schedule = [];
         foreach ($route as $city) {
@@ -220,6 +312,7 @@ final readonly class TripPlanner
             $isLast = $index === count($schedule) - 1;
             $isMove = $previous !== null && $previous->id !== $destination->id;
             $cityPoint = new RoutePoint($destination->slug, $destination->regionCode, $destination->latitude, $destination->longitude);
+            $dayConditions = $conditions[$destination->slug][$date->toDateString()] ?? null;
             $items = [];
 
             if ($isFirst && $arrivalAirport->code !== $origin->code) {
@@ -227,14 +320,22 @@ final readonly class TripPlanner
                 $items[] = $this->item(ItemKind::Flight, ['from' => $origin->code, 'to' => $arrivalAirport->code], $quote->price->times($input->travellers), $input);
             }
 
-            if ($isMove) {
+            if ($isFirst && $arrivalAirport->code !== $destination->airport->code) {
+                $items[] = $this->airportConnection($arrivalAirport, $destination, true, $date, $input);
+            }
+
+            if ($isMove && $previous->isGroundConnectedTo($destination)) {
                 $from = new RoutePoint($previous->slug, $previous->regionCode, $previous->latitude, $previous->longitude);
                 $quote = $this->prices->intercity($from, $cityPoint, $date, $destination->currency);
                 $items[] = $this->item(ItemKind::Transport, ['from' => $previous->name, 'to' => $destination->name], $quote->price->times($input->travellers), $input);
+            } elseif ($isMove) {
+                // Different islands with no ground link (e.g. Naha and mainland Japan, Bali and Lombok): a domestic flight.
+                $quote = $this->prices->flight(self::airportPoint($previous->airport), self::airportPoint($destination->airport), $date);
+                $items[] = $this->item(ItemKind::Flight, ['from' => $previous->airport->code, 'to' => $destination->airport->code], $quote->price->times($input->travellers), $input);
             }
 
             $wanted = $input->pace->attractionsPerDay() - ($isFirst || $isLast || $isMove ? 1 : 0);
-            $attractions = $this->pickAttractions($destination, $input->interests, max(1, $wanted), $usedAttractions);
+            $attractions = $this->pickAttractions($destination, $input->interests, max(1, $wanted), $usedAttractions, $dayConditions?->isRainy() ?? false);
             foreach ($attractions as $attraction) {
                 $usedAttractions[$attraction->id] = true;
                 $ticket = (new Money($attraction->ticketMinor, $destination->currency))->times($input->travellers);
@@ -254,9 +355,14 @@ final readonly class TripPlanner
                 $items[] = $this->item(ItemKind::Hotel, ['city' => $destination->name, 'tier' => $input->hotelTier->value, 'rooms' => $rooms], $quote->price->times($rooms), $input);
             }
 
-            if ($isLast && $destination->airport->code !== $origin->code) {
-                $quote = $this->prices->flight(self::airportPoint($destination->airport), $originPoint, $date);
-                $items[] = $this->item(ItemKind::Flight, ['from' => $destination->airport->code, 'to' => $origin->code], $quote->price->times($input->travellers), $input);
+            $departure = $gateways->for($destination);
+            if ($isLast && $departure->code !== $destination->airport->code && $departure->code !== $origin->code) {
+                $items[] = $this->airportConnection($departure, $destination, false, $date, $input);
+            }
+
+            if ($isLast && $departure->code !== $origin->code) {
+                $quote = $this->prices->flight(self::airportPoint($departure), $originPoint, $date);
+                $items[] = $this->item(ItemKind::Flight, ['from' => $departure->code, 'to' => $origin->code], $quote->price->times($input->travellers), $input);
             }
 
             $kind = match (true) {
@@ -275,7 +381,7 @@ final readonly class TripPlanner
                 $hasFreeTime,
             ), $input->locale);
 
-            $days[] = new DraftDay($index + 1, $date, $destination, $summary, $items);
+            $days[] = new DraftDay($index + 1, $date, $destination, $summary, $items, $dayConditions);
             $previous = $destination;
         }
 
@@ -284,12 +390,13 @@ final readonly class TripPlanner
 
     /**
      * Unused attractions with at least one matching tag, best match first (then by name).
+     * On a rainy day (precipitation probability >= 60) indoor attractions come first.
      *
      * @param  list<Tag>  $interests
      * @param  array<string, true>  $used
      * @return list<AttractionData>
      */
-    private function pickAttractions(DestinationData $destination, array $interests, int $count, array $used): array
+    private function pickAttractions(DestinationData $destination, array $interests, int $count, array $used, bool $rainy = false): array
     {
         $matching = [];
         foreach ($destination->attractions as $attraction) {
@@ -303,9 +410,32 @@ final readonly class TripPlanner
             }
         }
 
-        usort($matching, fn (array $a, array $b): int => [$b['matches'], $a['attraction']->name] <=> [$a['matches'], $b['attraction']->name]);
+        usort($matching, fn (array $a, array $b): int => [$rainy && $b['attraction']->isIndoor, $b['matches'], $a['attraction']->name]
+            <=> [$rainy && $a['attraction']->isIndoor, $a['matches'], $b['attraction']->name]);
 
         return array_map(fn (array $row): AttractionData => $row['attraction'], array_slice($matching, 0, $count));
+    }
+
+    /**
+     * Between a gateway airport and a city whose own airport it is not: ground transport in the same
+     * zone (e.g. KIX ↔ Kyoto), otherwise a domestic flight to or from the city's airport.
+     */
+    private function airportConnection(AirportData $airport, DestinationData $city, bool $toCity, CarbonImmutable $date, PlanInput $input): DraftItem
+    {
+        if ($airport->transportZone !== null && $airport->transportZone === $city->transportZone) {
+            $airportPoint = self::airportPoint($airport);
+            $cityPoint = new RoutePoint($city->slug, $city->regionCode, $city->latitude, $city->longitude);
+            $quote = $toCity
+                ? $this->prices->intercity($airportPoint, $cityPoint, $date, $city->currency)
+                : $this->prices->intercity($cityPoint, $airportPoint, $date, $city->currency);
+
+            return $this->item(ItemKind::Transport, $toCity ? ['from' => $airport->code, 'to' => $city->name] : ['from' => $city->name, 'to' => $airport->code], $quote->price->times($input->travellers), $input);
+        }
+
+        [$from, $to] = $toCity ? [$airport, $city->airport] : [$city->airport, $airport];
+        $quote = $this->prices->flight(self::airportPoint($from), self::airportPoint($to), $date);
+
+        return $this->item(ItemKind::Flight, ['from' => $from->code, 'to' => $to->code], $quote->price->times($input->travellers), $input);
     }
 
     /** @param  array<string, string|int>  $parameters */
@@ -328,6 +458,17 @@ final readonly class TripPlanner
         return array_values(array_filter($interests, fn (Tag $tag): bool => $destination->hasTag($tag)));
     }
 
+    /** @return list<string> every trip date, Y-m-d */
+    private function tripDates(PlanInput $input): array
+    {
+        $dates = [];
+        for ($i = 0; $i < $input->days; $i++) {
+            $dates[] = $input->startDate->addDays($i)->toDateString();
+        }
+
+        return $dates;
+    }
+
     /** @return list<int> the month (1-12) of every trip day */
     private function tripMonths(PlanInput $input): array
     {
@@ -340,9 +481,9 @@ final readonly class TripPlanner
     }
 
     /** @param  list<CityChoice>  $route */
-    private function nearestAirport(array $route, AirportData $origin): AirportData
+    private function nearestAirport(array $route, AirportData $origin, Gateways $gateways): AirportData
     {
-        $airports = array_map(fn (CityChoice $c): AirportData => $c->destination->airport, $route);
+        $airports = array_map(fn (CityChoice $c): AirportData => $gateways->for($c->destination), $route);
         usort($airports, fn (AirportData $a, AirportData $b): int => [$this->km($origin->latitude, $origin->longitude, $a->latitude, $a->longitude), $a->code]
             <=> [$this->km($origin->latitude, $origin->longitude, $b->latitude, $b->longitude), $b->code]);
 

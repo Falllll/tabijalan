@@ -28,5 +28,24 @@ return [
         'matches' => 'matches: :tags',
         'season' => 'a good season for these dates',
         'low_cost' => 'lower daily costs',
+        'no_alerts' => 'no active alerts',
+        'alert_nearby' => ':level :type alert nearby',
+    ],
+
+    'level' => [
+        'green' => 'green',
+        'orange' => 'orange',
+        'red' => 'red',
+    ],
+
+    'hazard' => [
+        'earthquake' => 'earthquake',
+        'tropical_cyclone' => 'tropical cyclone',
+        'flood' => 'flood',
+        'volcano' => 'volcano',
+        'drought' => 'drought',
+        'wildfire' => 'wildfire',
+        'protest' => 'protest',
+        'closure' => 'closure',
     ],
 ];

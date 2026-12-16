@@ -85,10 +85,11 @@ describe('POST /v1/plans', function (): void {
             ->and($days->flatMap(fn ($d) => $d['items'])->where('kind', 'transport')->count())->toBe(2)
             ->and($days->flatMap(fn ($d) => $d['items'])->where('kind', 'attraction')->count())->toBeGreaterThan(6);
 
-        // Every day: destination, summary, risk not assessed, no flags; every item priced and labelled.
+        // Every day: destination, summary; no hazard poll has run in this test, so risk is not
+        // assessed and says why; every item priced and labelled.
         foreach ($data['days'] as $day) {
             expect($day['riskLevel'])->toBeNull()
-                ->and($day['flags'])->toBe([])
+                ->and(collect($day['flags'])->pluck('type')->all())->toBe(['conditions_unavailable'])
                 ->and($day['summary'])->not->toBeEmpty()
                 ->and($day['destination']['slug'])->toBeIn(['tokyo', 'kyoto', 'osaka', 'hiroshima', 'sapporo', 'naha']);
 

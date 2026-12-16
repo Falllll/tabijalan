@@ -28,5 +28,24 @@ return [
         'matches' => 'cocok: :tags',
         'season' => 'musim yang baik untuk tanggal ini',
         'low_cost' => 'biaya harian lebih rendah',
+        'no_alerts' => 'tidak ada peringatan aktif',
+        'alert_nearby' => 'peringatan :type tingkat :level di dekatnya',
+    ],
+
+    'level' => [
+        'green' => 'hijau',
+        'orange' => 'oranye',
+        'red' => 'merah',
+    ],
+
+    'hazard' => [
+        'earthquake' => 'gempa bumi',
+        'tropical_cyclone' => 'siklon tropis',
+        'flood' => 'banjir',
+        'volcano' => 'gunung api',
+        'drought' => 'kekeringan',
+        'wildfire' => 'kebakaran hutan',
+        'protest' => 'unjuk rasa',
+        'closure' => 'penutupan',
     ],
 ];

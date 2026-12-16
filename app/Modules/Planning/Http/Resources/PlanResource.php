@@ -15,6 +15,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin Plan */
 final class PlanResource extends JsonResource
 {
+    public const string RISK_NOTICE = 'Risk levels are informational, built from public alert feeds (GDACS), forecasts (Open-Meteo) and demo advisories. Check official advisories before travel.';
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -32,7 +34,8 @@ final class PlanResource extends JsonResource
             'endDate' => $this->end_date->toDateString(),
             'travellers' => $this->travellers,
             'pace' => $this->request['pace'] ?? null,
-            'hotelTier' => $this->request['hotelTier'] ?? null,
+            // The tier the quote uses: budget fitting may have chosen a cheaper one than asked.
+            'hotelTier' => $this->budget_fit['hotelTier'] ?? $this->request['hotelTier'] ?? null,
             'interests' => $this->request['interests'] ?? [],
             'currency' => $currency->value,
             'cost' => MoneyJson::of($this->cost_minor, $currency),
@@ -41,7 +44,9 @@ final class PlanResource extends JsonResource
             'budget' => MoneyJson::of($this->budget_minor, $currency),
             'overBudget' => $this->over_budget,
             'budgetGap' => MoneyJson::of($gap, $currency),
+            'budgetFit' => $this->budget_fit,
             'riskLevel' => $this->risk_level,
+            'riskNotice' => self::RISK_NOTICE,
             'quoteValidUntil' => self::utc($this->quote_valid_until),
             'createdAt' => $this->created_at === null ? null : self::utc($this->created_at),
             'cities' => array_map(fn (array $city): array => [
@@ -56,6 +61,7 @@ final class PlanResource extends JsonResource
                 'destination' => ['slug' => $day->destination_slug, 'name' => $day->destination_name],
                 'summary' => $day->summary,
                 'riskLevel' => $day->risk_level,
+                'weather' => $day->weather,
                 'flags' => $day->flags,
                 'items' => $day->items->map(fn (PlanItem $item): array => [
                     'position' => $item->position,

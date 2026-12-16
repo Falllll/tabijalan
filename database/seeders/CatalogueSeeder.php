@@ -51,7 +51,7 @@ final class CatalogueSeeder extends Seeder
     /** @param  array<string, Region>  $regions */
     private function seedAirports(array $regions): void
     {
-        /** @var list<array{code: string, name: string, region: string, latitude: float, longitude: float}> $rows */
+        /** @var list<array{code: string, name: string, region: string, latitude: float, longitude: float, international: bool, zone: string}> $rows */
         $rows = require __DIR__.'/data/airports.php';
 
         foreach ($rows as $row) {
@@ -60,6 +60,8 @@ final class CatalogueSeeder extends Seeder
                 'region_id' => $regions[$row['region']]->id,
                 'latitude' => $row['latitude'],
                 'longitude' => $row['longitude'],
+                'is_international' => $row['international'],
+                'transport_zone' => $row['zone'],
             ]);
         }
     }
@@ -67,7 +69,7 @@ final class CatalogueSeeder extends Seeder
     /** @param  array<string, Region>  $regions */
     private function seedDestinations(array $regions): void
     {
-        /** @var list<array{slug: string, name: string, region: string, timezone: string, latitude: float, longitude: float, airport: string, tags: list<string>, best_months: list<int>, daily_cost_minor: array{budget: int, mid: int, luxury: int}, climate: list<array{0: float, 1: int}>, attractions: list<array{name: string, tags: list<string>, indoor: bool, minutes: int, ticket: int, photo: string}>}> $rows */
+        /** @var list<array{slug: string, zone: string, name: string, region: string, timezone: string, latitude: float, longitude: float, airport: string, tags: list<string>, best_months: list<int>, daily_cost_minor: array{budget: int, mid: int, luxury: int}, climate: list<array{0: float, 1: int}>, attractions: list<array{name: string, tags: list<string>, indoor: bool, minutes: int, ticket: int, photo: string}>}> $rows */
         $rows = require __DIR__.'/data/destinations.php';
 
         foreach ($rows as $row) {
@@ -89,6 +91,7 @@ final class CatalogueSeeder extends Seeder
                 'latitude' => $row['latitude'],
                 'longitude' => $row['longitude'],
                 'airport_code' => $row['airport'],
+                'transport_zone' => $row['zone'],
                 'tags' => $row['tags'],
                 'best_months' => $row['best_months'],
                 'daily_cost_minor' => $row['daily_cost_minor'],

@@ -58,6 +58,7 @@ final class ProblemResponse
                 $exception->title,
                 $exception->detail,
                 $exception->extra,
+                self::stringHeaders($exception->getHeaders()),
             ),
             $exception instanceof HttpExceptionInterface => self::fromHttpException($exception),
             default => self::make(

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use LogicException;
 
 /**
@@ -21,6 +22,7 @@ use LogicException;
  * @property float $latitude
  * @property float $longitude
  * @property string $airport_code nearest airport with scheduled passenger flights
+ * @property string|null $transport_zone ground-connected area; another zone needs a domestic flight
  * @property list<string> $tags values of Tag
  * @property list<int> $best_months 1-12
  * @property array{budget: int, mid: int, luxury: int} $daily_cost_minor per person per day, region currency
@@ -28,9 +30,10 @@ use LogicException;
  * @property-read Region $region
  * @property-read Airport $airport
  * @property-read Collection<int, Attraction> $attractions
+ * @property-read DestinationPhoto|null $photo
  */
 #[Fillable([
-    'region_id', 'slug', 'name', 'timezone', 'latitude', 'longitude', 'airport_code',
+    'region_id', 'slug', 'name', 'timezone', 'latitude', 'longitude', 'airport_code', 'transport_zone',
     'tags', 'best_months', 'daily_cost_minor', 'climate_normals',
 ])]
 final class Destination extends Model
@@ -73,6 +76,12 @@ final class Destination extends Model
     public function airport(): BelongsTo
     {
         return $this->belongsTo(Airport::class, 'airport_code', 'code');
+    }
+
+    /** @return HasOne<DestinationPhoto, $this> */
+    public function photo(): HasOne
+    {
+        return $this->hasOne(DestinationPhoto::class, 'destination_id');
     }
 
     /** @return HasMany<Attraction, $this> */

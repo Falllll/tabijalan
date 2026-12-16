@@ -137,7 +137,9 @@ describe('GET /v1/destinations/{slug}', function (): void {
             ->assertJsonStructure(['data' => ['attractions' => [['id', 'name', 'tags', 'isIndoor', 'durationMinutes', 'ticket' => ['amount', 'currency', 'priceSource']]]]]);
 
         expect($response->json('data.attractions'))->not->toBeEmpty()
-            ->and((string) $response->getContent())->not->toContain('photo');
+            // M6: photo is present but null until photos:refresh runs with an Unsplash key.
+            ->and($response->json())->toHaveKey('data.photo')
+            ->and($response->json('data.photo'))->toBeNull();
     });
 
     it('returns 404 problem+json for an unknown slug', function (): void {

@@ -1,0 +1,2933 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Tabijalan API",
+        "version": "1.0.0",
+        "description": "Tabijalan: B2B trip planning for travel agencies (Japan, Indonesia). Bearer tokens from `php artisan agency:create`, each with abilities. Every price is simulated (priceSource: \"simulated\"); weather and hazard data are informational only. Errors are application/problem+json."
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8001/v1",
+            "description": "Local (php artisan serve --port=8001)"
+        }
+    ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
+    "paths": {
+        "/conditions": {
+            "get": {
+                "operationId": "conditions.index",
+                "tags": [
+                    "Conditions"
+                ],
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 8
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "region": {
+                                                    "type": "string"
+                                                },
+                                                "from": {
+                                                    "type": "string"
+                                                },
+                                                "to": {
+                                                    "type": "string"
+                                                },
+                                                "notice": {
+                                                    "type": "string",
+                                                    "const": "Informational only, built from public alert feeds (GDACS), forecasts (Open-Meteo) and demo advisories. Check official advisories before travel."
+                                                },
+                                                "sources": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "weather": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "asOf": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "stale": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "asOf",
+                                                                "stale"
+                                                            ]
+                                                        },
+                                                        "hazards": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "asOf": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "stale": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "asOf",
+                                                                "stale"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "weather",
+                                                        "hazards"
+                                                    ]
+                                                },
+                                                "destinations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "destination": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "timezone": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "slug",
+                                                                    "name",
+                                                                    "timezone"
+                                                                ]
+                                                            },
+                                                            "days": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "destination",
+                                                            "days"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "region",
+                                                "from",
+                                                "to",
+                                                "notice",
+                                                "sources",
+                                                "destinations"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/destinations": {
+            "get": {
+                "operationId": "destinations.index",
+                "summary": "12 destinations in the demo catalogue, so the list is not paginated yet",
+                "tags": [
+                    "Destination"
+                ],
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 8
+                        }
+                    },
+                    {
+                        "name": "tag",
+                        "in": "query",
+                        "schema": {
+                            "$ref": "#/components/schemas/Tag"
+                        }
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `DestinationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DestinationResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/destinations/{slug}": {
+            "get": {
+                "operationId": "destinations.show",
+                "tags": [
+                    "Destination"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DestinationDetailResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DestinationDetailResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "operationId": "health",
+                "tags": [
+                    "Health"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/plans": {
+            "post": {
+                "operationId": "plans.store",
+                "tags": [
+                    "Plan"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "413": {
+                        "description": "Request body larger than 64 KB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "operationId": "plans.index",
+                "summary": "Filters: status, start date range, externalRef. Newest first, cursor pagination",
+                "tags": [
+                    "Plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "$ref": "#/components/schemas/PlanStatus"
+                        }
+                    },
+                    {
+                        "name": "startFrom",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "startTo",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "externalRef",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 512
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `PlanSummaryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PlanSummaryResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "next_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the next set of items."
+                                                },
+                                                "prev_cursor": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The \"cursor\" that points to the previous set of items."
+                                                }
+                                            },
+                                            "required": [
+                                                "path",
+                                                "per_page",
+                                                "next_cursor",
+                                                "prev_cursor"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/plans/{id}": {
+            "patch": {
+                "operationId": "plans.update",
+                "summary": "Save (monitored: risk and price webhooks) or archive a plan, and/or set externalRef",
+                "tags": [
+                    "Plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePlanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PlanResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlanResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "413": {
+                        "description": "Request body larger than 64 KB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "operationId": "plans.show",
+                "summary": "The agency scope limits the query, so another agency's plan is a 404, exactly like a plan that\ndoes not exist: the response never reveals that it exists",
+                "tags": [
+                    "Plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PlanResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlanResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/plans/{id}/reprice": {
+            "post": {
+                "operationId": "plans.reprice",
+                "summary": "New quote with current prices for the stored request; the old totals are kept in the history",
+                "tags": [
+                    "Plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PlanResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PlanResource"
+                                        },
+                                        "diff": {
+                                            "type": "object",
+                                            "properties": {
+                                                "previous": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cost": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "array",
+                                                                    "items": {}
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "sellingPrice": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "string"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "margin": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "string"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cost",
+                                                        "sellingPrice",
+                                                        "margin"
+                                                    ]
+                                                },
+                                                "current": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cost": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "array",
+                                                                    "items": {}
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "sellingPrice": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "string"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "margin": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "string"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cost",
+                                                        "sellingPrice",
+                                                        "margin"
+                                                    ]
+                                                },
+                                                "change": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "cost": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "sellingPrice": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        },
+                                                        "margin": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "amount": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "currency": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "IDR",
+                                                                        "JPY",
+                                                                        "USD"
+                                                                    ]
+                                                                },
+                                                                "priceSource": {
+                                                                    "type": "string",
+                                                                    "const": "simulated"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "amount",
+                                                                "currency",
+                                                                "priceSource"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "cost",
+                                                        "sellingPrice",
+                                                        "margin"
+                                                    ]
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "previous",
+                                                "current",
+                                                "change",
+                                                "items"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "diff"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "413": {
+                        "description": "Request body larger than 64 KB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/plans/{id}/alternatives": {
+            "get": {
+                "operationId": "plans.alternatives",
+                "tags": [
+                    "Plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "planId": {
+                                                    "type": "string"
+                                                },
+                                                "planStartDate": {
+                                                    "type": "string"
+                                                },
+                                                "planSellingPrice": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "integer"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "IDR",
+                                                                "JPY",
+                                                                "USD"
+                                                            ]
+                                                        },
+                                                        "priceSource": {
+                                                            "type": "string",
+                                                            "const": "simulated"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency",
+                                                        "priceSource"
+                                                    ]
+                                                },
+                                                "alternatives": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "planId",
+                                                "planStartDate",
+                                                "planSellingPrice",
+                                                "alternatives"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/regions": {
+            "get": {
+                "operationId": "regions.index",
+                "tags": [
+                    "Region"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `RegionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RegionResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/usage": {
+            "get": {
+                "operationId": "usage.show",
+                "tags": [
+                    "Usage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "period": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "from": {
+                                                            "type": "string"
+                                                        },
+                                                        "to": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "from",
+                                                        "to"
+                                                    ]
+                                                },
+                                                "tier": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "free",
+                                                        "pro"
+                                                    ]
+                                                },
+                                                "limits": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "requestsPerMinute": {
+                                                            "type": "integer",
+                                                            "enum": [
+                                                                60,
+                                                                600
+                                                            ]
+                                                        },
+                                                        "plansPerMonth": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ],
+                                                            "enum": [
+                                                                500,
+                                                                null
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "requestsPerMinute",
+                                                        "plansPerMonth"
+                                                    ]
+                                                },
+                                                "plansThisMonth": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "count": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "remaining": {},
+                                                        "resetsAt": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "count",
+                                                        "remaining",
+                                                        "resetsAt"
+                                                    ]
+                                                },
+                                                "byDay": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "byEndpoint": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "period",
+                                                "tier",
+                                                "limits",
+                                                "plansThisMonth",
+                                                "byDay",
+                                                "byEndpoint"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/webhooks": {
+            "get": {
+                "operationId": "webhooks.index",
+                "tags": [
+                    "Webhook"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `WebhookEndpointResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/WebhookEndpointResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "webhooks.store",
+                "summary": "Registers an endpoint. The signing secret is in this response only",
+                "tags": [
+                    "Webhook"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateWebhookRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`WebhookEndpointResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WebhookEndpointResource"
+                                        },
+                                        "secret": {
+                                            "type": "string"
+                                        },
+                                        "signature": {
+                                            "type": "object",
+                                            "properties": {
+                                                "header": {
+                                                    "type": "string",
+                                                    "const": "X-Signature"
+                                                },
+                                                "format": {
+                                                    "type": "string",
+                                                    "const": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with this secret>"
+                                                },
+                                                "note": {
+                                                    "type": "string",
+                                                    "const": "Store the secret now: it is not shown again."
+                                                }
+                                            },
+                                            "required": [
+                                                "header",
+                                                "format",
+                                                "note"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "secret",
+                                        "signature"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "413": {
+                        "description": "Request body larger than 64 KB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/webhooks/{id}": {
+            "delete": {
+                "operationId": "webhooks.destroy",
+                "tags": [
+                    "Webhook"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/webhooks/{id}/test": {
+            "post": {
+                "operationId": "webhooks.test",
+                "summary": "Sends a signed \"ping\" right away and reports the first attempt (retries follow the normal schedule)",
+                "tags": [
+                    "Webhook"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "deliveryId": {
+                                                    "type": "string"
+                                                },
+                                                "event": {
+                                                    "type": "string"
+                                                },
+                                                "delivered": {
+                                                    "type": "boolean"
+                                                },
+                                                "status": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "error": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "nextAttemptAt": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "deliveryId",
+                                                "event",
+                                                "delivered",
+                                                "status",
+                                                "error",
+                                                "nextAttemptAt"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "413": {
+                        "description": "Request body larger than 64 KB.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the ability this route needs.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        },
+        "schemas": {
+            "CreateWebhookRequest": {
+                "type": "object",
+                "description": "POST /v1/webhooks {url, events[]}",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "maxLength": 2048
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "plan.risk_changed",
+                                "plan.price_changed"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "url",
+                    "events"
+                ],
+                "title": "CreateWebhookRequest"
+            },
+            "Currency": {
+                "type": "string",
+                "description": "Currencies the API accepts and returns. JPY and IDR have no minor unit in practice, but every amount is still stored as integer minor units with its currency.\n",
+                "enum": [
+                    "IDR",
+                    "JPY",
+                    "USD"
+                ],
+                "title": "Currency"
+            },
+            "DestinationDetailResource": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "transportZone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "location": {
+                        "type": "object",
+                        "properties": {
+                            "latitude": {
+                                "type": "number"
+                            },
+                            "longitude": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ]
+                    },
+                    "airport": {
+                        "type": "object",
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "isInternational": {
+                                "type": "boolean"
+                            },
+                            "location": {
+                                "type": "object",
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number"
+                                    },
+                                    "longitude": {
+                                        "type": "number"
+                                    }
+                                },
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "name",
+                            "isInternational",
+                            "location"
+                        ]
+                    },
+                    "photo": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Unsplash cover photo with the required attribution; null without UNSPLASH_ACCESS_KEY or before photos:refresh.",
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "thumbUrl": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": "integer"
+                            },
+                            "height": {
+                                "type": "integer"
+                            },
+                            "color": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "blurHash": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "alt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "pageUrl": {
+                                "type": "string"
+                            },
+                            "attribution": {
+                                "type": "object",
+                                "properties": {
+                                    "text": {
+                                        "type": "string"
+                                    },
+                                    "photographerName": {
+                                        "type": "string"
+                                    },
+                                    "photographerUrl": {
+                                        "type": "string"
+                                    },
+                                    "sourceName": {
+                                        "type": "string",
+                                        "const": "Unsplash"
+                                    },
+                                    "sourceUrl": {
+                                        "type": "string"
+                                    },
+                                    "html": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "text",
+                                    "photographerName",
+                                    "photographerUrl",
+                                    "sourceName",
+                                    "sourceUrl",
+                                    "html"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "url",
+                            "thumbUrl",
+                            "width",
+                            "height",
+                            "color",
+                            "blurHash",
+                            "alt",
+                            "source",
+                            "pageUrl",
+                            "attribution"
+                        ]
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "bestMonths": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "dailyCostPerPerson": {
+                        "type": "string"
+                    },
+                    "climateNormals": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "month": {
+                                    "type": "string"
+                                },
+                                "avgTempC": {
+                                    "type": "number"
+                                },
+                                "rainyDays": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "month",
+                                "avgTempC",
+                                "rainyDays"
+                            ]
+                        }
+                    },
+                    "attractions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "tags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "isIndoor": {
+                                    "type": "boolean"
+                                },
+                                "durationMinutes": {
+                                    "type": "integer"
+                                },
+                                "ticket": {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": "integer"
+                                        },
+                                        "currency": {
+                                            "type": "string",
+                                            "enum": [
+                                                "IDR",
+                                                "JPY",
+                                                "USD"
+                                            ]
+                                        },
+                                        "priceSource": {
+                                            "type": "string",
+                                            "const": "simulated"
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency",
+                                        "priceSource"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "tags",
+                                "isIndoor",
+                                "durationMinutes",
+                                "ticket"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "slug",
+                    "name",
+                    "region",
+                    "timezone",
+                    "transportZone",
+                    "location",
+                    "airport",
+                    "photo",
+                    "tags",
+                    "bestMonths",
+                    "dailyCostPerPerson",
+                    "climateNormals",
+                    "attractions"
+                ],
+                "title": "DestinationDetailResource"
+            },
+            "DestinationResource": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "object",
+                        "properties": {
+                            "latitude": {
+                                "type": "number"
+                            },
+                            "longitude": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ]
+                    },
+                    "airportCode": {
+                        "type": "string"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "bestMonths": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "slug",
+                    "name",
+                    "region",
+                    "timezone",
+                    "location",
+                    "airportCode",
+                    "tags",
+                    "bestMonths"
+                ],
+                "title": "DestinationResource"
+            },
+            "Locale": {
+                "type": "string",
+                "enum": [
+                    "en",
+                    "id"
+                ],
+                "title": "Locale"
+            },
+            "Pace": {
+                "type": "string",
+                "enum": [
+                    "relaxed",
+                    "normal",
+                    "packed"
+                ],
+                "title": "Pace"
+            },
+            "PlanRequest": {
+                "type": "object",
+                "description": "POST /v1/plans body (DESIGN.md \u00a75). Only validated fields reach the planner;\nanything else in the body is ignored and not stored.",
+                "properties": {
+                    "region": {
+                        "type": "string",
+                        "maxLength": 8
+                    },
+                    "origin": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 3
+                    },
+                    "startDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "days": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 21
+                    },
+                    "travellers": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50
+                    },
+                    "budget": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000000000
+                            },
+                            "currency": {
+                                "$ref": "#/components/schemas/Currency"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency"
+                        ]
+                    },
+                    "interests": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Tag"
+                        },
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true
+                    },
+                    "pace": {
+                        "$ref": "#/components/schemas/Pace"
+                    },
+                    "hotelTier": {
+                        "$ref": "#/components/schemas/PriceTier"
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "externalRef": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64
+                    }
+                },
+                "required": [
+                    "region",
+                    "origin",
+                    "startDate",
+                    "days",
+                    "travellers",
+                    "budget",
+                    "interests",
+                    "pace",
+                    "hotelTier"
+                ],
+                "title": "PlanRequest"
+            },
+            "PlanResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "externalRef": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "quoted",
+                            "saved",
+                            "archived"
+                        ]
+                    },
+                    "region": {},
+                    "origin": {},
+                    "locale": {
+                        "type": "string",
+                        "enum": [
+                            "en",
+                            "id"
+                        ]
+                    },
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "travellers": {
+                        "type": "integer"
+                    },
+                    "pace": {},
+                    "hotelTier": {
+                        "description": "The tier the quote uses: budget fitting may have chosen a cheaper one than asked."
+                    },
+                    "interests": {},
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "IDR",
+                            "JPY",
+                            "USD"
+                        ]
+                    },
+                    "cost": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "sellingPrice": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "margin": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "budget": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "overBudget": {
+                        "type": "boolean"
+                    },
+                    "budgetGap": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "budgetFit": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "applied": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "originalHotelTier": {
+                                "type": "string"
+                            },
+                            "hotelTier": {
+                                "type": "string"
+                            },
+                            "originalCityCount": {
+                                "type": "integer"
+                            },
+                            "cityCount": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "applied",
+                            "originalHotelTier",
+                            "hotelTier",
+                            "originalCityCount",
+                            "cityCount"
+                        ]
+                    },
+                    "riskLevel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "riskNotice": {
+                        "type": "string",
+                        "const": "Risk levels are informational, built from public alert feeds (GDACS), forecasts (Open-Meteo) and demo advisories. Check official advisories before travel."
+                    },
+                    "quoteValidUntil": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cities": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "dayNumber": {
+                                    "type": "integer"
+                                },
+                                "date": {
+                                    "type": "string"
+                                },
+                                "destination": {
+                                    "type": "object",
+                                    "properties": {
+                                        "slug": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "slug",
+                                        "name"
+                                    ]
+                                },
+                                "summary": {
+                                    "type": "string"
+                                },
+                                "riskLevel": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "weather": {
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "additionalProperties": {}
+                                },
+                                "flags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": {}
+                                    }
+                                },
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "position": {
+                                                "type": "integer"
+                                            },
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "flight",
+                                                    "transport",
+                                                    "hotel",
+                                                    "attraction",
+                                                    "meal",
+                                                    "free_time"
+                                                ]
+                                            },
+                                            "title": {
+                                                "type": "string"
+                                            },
+                                            "attractionId": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "cost": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "amount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "IDR",
+                                                            "JPY",
+                                                            "USD"
+                                                        ]
+                                                    },
+                                                    "priceSource": {
+                                                        "type": "string",
+                                                        "const": "simulated"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "amount",
+                                                    "currency",
+                                                    "priceSource"
+                                                ]
+                                            },
+                                            "priceSource": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "position",
+                                            "kind",
+                                            "title",
+                                            "attractionId",
+                                            "cost",
+                                            "priceSource"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "dayNumber",
+                                "date",
+                                "destination",
+                                "summary",
+                                "riskLevel",
+                                "weather",
+                                "flags",
+                                "items"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "externalRef",
+                    "status",
+                    "region",
+                    "origin",
+                    "locale",
+                    "startDate",
+                    "endDate",
+                    "travellers",
+                    "pace",
+                    "hotelTier",
+                    "interests",
+                    "currency",
+                    "cost",
+                    "sellingPrice",
+                    "margin",
+                    "budget",
+                    "overBudget",
+                    "budgetGap",
+                    "budgetFit",
+                    "riskLevel",
+                    "riskNotice",
+                    "quoteValidUntil",
+                    "createdAt",
+                    "cities",
+                    "days"
+                ],
+                "title": "PlanResource"
+            },
+            "PlanStatus": {
+                "type": "string",
+                "enum": [
+                    "quoted",
+                    "saved",
+                    "archived"
+                ],
+                "title": "PlanStatus"
+            },
+            "PlanSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "externalRef": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "quoted",
+                            "saved",
+                            "archived"
+                        ]
+                    },
+                    "region": {},
+                    "startDate": {
+                        "type": "string"
+                    },
+                    "endDate": {
+                        "type": "string"
+                    },
+                    "travellers": {
+                        "type": "integer"
+                    },
+                    "sellingPrice": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "margin": {
+                        "type": "object",
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "enum": [
+                                    "IDR",
+                                    "JPY",
+                                    "USD"
+                                ]
+                            },
+                            "priceSource": {
+                                "type": "string",
+                                "const": "simulated"
+                            }
+                        },
+                        "required": [
+                            "amount",
+                            "currency",
+                            "priceSource"
+                        ]
+                    },
+                    "overBudget": {
+                        "type": "boolean"
+                    },
+                    "riskLevel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "quoteValidUntil": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "externalRef",
+                    "status",
+                    "region",
+                    "startDate",
+                    "endDate",
+                    "travellers",
+                    "sellingPrice",
+                    "margin",
+                    "overBudget",
+                    "riskLevel",
+                    "quoteValidUntil",
+                    "createdAt"
+                ],
+                "title": "PlanSummaryResource"
+            },
+            "PriceTier": {
+                "type": "string",
+                "description": "Comfort level used for hotel rates and daily costs (meals + local transport). Shared because Catalogue stores daily costs per tier and Pricing quotes hotels per tier.\n",
+                "enum": [
+                    "budget",
+                    "mid",
+                    "luxury"
+                ],
+                "title": "PriceTier"
+            },
+            "Problem": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "urn:tabijalan:problem:<slug>"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
+                ],
+                "title": "Problem"
+            },
+            "RegionResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "IDR",
+                            "JPY",
+                            "USD"
+                        ]
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "currency"
+                ],
+                "title": "RegionResource"
+            },
+            "Tag": {
+                "type": "string",
+                "description": "The interest vocabulary. Destination tags, attraction tags, the destinations filter and plan interests are all validated against this list.\n",
+                "enum": [
+                    "culture",
+                    "food",
+                    "nature",
+                    "beach",
+                    "nightlife",
+                    "shopping",
+                    "history",
+                    "adventure",
+                    "family"
+                ],
+                "title": "Tag"
+            },
+            "UpdatePlanRequest": {
+                "type": "object",
+                "description": "PATCH /v1/plans/{id}: status saved|archived and/or externalRef.",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "saved",
+                            "archived"
+                        ]
+                    },
+                    "externalRef": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64
+                    }
+                },
+                "title": "UpdatePlanRequest"
+            },
+            "ValidationProblem": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "urn:tabijalan:problem:<slug>"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "description": "Messages per input field.",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
+                ],
+                "title": "ValidationProblem"
+            },
+            "WebhookEndpointResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "disabledAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "url",
+                    "events",
+                    "enabled",
+                    "disabledAt",
+                    "createdAt"
+                ],
+                "title": "WebhookEndpointResource"
+            }
+        },
+        "responses": {
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            },
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ValidationProblem"
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/problem+json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Problem"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

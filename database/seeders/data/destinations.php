@@ -8,13 +8,14 @@ declare(strict_types=1);
  * - climate: 12 rows, January first, of [average temperature in °C, rainy days]; rounded long-term normals.
  * - daily_cost_minor: meals + local transport per person per day, in the region currency
  *   (JPY or IDR, both counted in whole units). Rough estimates.
+ * - zone: ground-connected area (rail/road network); moving between zones is a domestic flight.
  * - attractions: real places; ticket_minor is an approximate adult entry price in the region
  *   currency (0 if free); duration_minutes includes a typical visit, not travel to it.
  */
 return [
     // ------------------------------------------------------------------ Japan
     [
-        'slug' => 'tokyo', 'name' => 'Tokyo', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'tokyo', 'zone' => 'jp-main', 'name' => 'Tokyo', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 35.676200, 'longitude' => 139.650300, 'airport' => 'HND',
         'tags' => ['culture', 'food', 'nightlife', 'shopping', 'history', 'family', 'nature'],
         'best_months' => [3, 4, 5, 10, 11],
@@ -30,7 +31,7 @@ return [
         ],
     ],
     [
-        'slug' => 'kyoto', 'name' => 'Kyoto', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'kyoto', 'zone' => 'jp-main', 'name' => 'Kyoto', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 35.011600, 'longitude' => 135.768100, 'airport' => 'ITM',
         'tags' => ['culture', 'history', 'food', 'nature', 'family'],
         'best_months' => [3, 4, 5, 10, 11],
@@ -46,7 +47,7 @@ return [
         ],
     ],
     [
-        'slug' => 'osaka', 'name' => 'Osaka', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'osaka', 'zone' => 'jp-main', 'name' => 'Osaka', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 34.693700, 'longitude' => 135.502300, 'airport' => 'ITM',
         'tags' => ['food', 'nightlife', 'shopping', 'family', 'culture', 'history', 'adventure'],
         'best_months' => [3, 4, 5, 10, 11],
@@ -62,7 +63,7 @@ return [
         ],
     ],
     [
-        'slug' => 'hiroshima', 'name' => 'Hiroshima', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'hiroshima', 'zone' => 'jp-main', 'name' => 'Hiroshima', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 34.385300, 'longitude' => 132.455300, 'airport' => 'HIJ',
         'tags' => ['history', 'culture', 'food', 'nature', 'adventure'],
         'best_months' => [3, 4, 5, 10, 11],
@@ -78,7 +79,7 @@ return [
         ],
     ],
     [
-        'slug' => 'sapporo', 'name' => 'Sapporo', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'sapporo', 'zone' => 'jp-main', 'name' => 'Sapporo', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 43.061800, 'longitude' => 141.354500, 'airport' => 'CTS',
         'tags' => ['food', 'nature', 'adventure', 'shopping', 'nightlife', 'family'],
         'best_months' => [2, 6, 7, 8, 9],
@@ -94,7 +95,7 @@ return [
         ],
     ],
     [
-        'slug' => 'naha', 'name' => 'Naha', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
+        'slug' => 'naha', 'zone' => 'jp-okinawa', 'name' => 'Naha', 'region' => 'JP', 'timezone' => 'Asia/Tokyo',
         'latitude' => 26.212400, 'longitude' => 127.680900, 'airport' => 'OKA',
         'tags' => ['beach', 'nature', 'food', 'culture', 'history', 'shopping', 'family'],
         'best_months' => [3, 4, 10, 11, 12],
@@ -112,7 +113,7 @@ return [
 
     // -------------------------------------------------------------- Indonesia
     [
-        'slug' => 'jakarta', 'name' => 'Jakarta', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
+        'slug' => 'jakarta', 'zone' => 'id-java', 'name' => 'Jakarta', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
         'latitude' => -6.208800, 'longitude' => 106.845600, 'airport' => 'CGK',
         'tags' => ['food', 'shopping', 'nightlife', 'history', 'culture', 'family'],
         'best_months' => [6, 7, 8, 9],
@@ -128,7 +129,7 @@ return [
         ],
     ],
     [
-        'slug' => 'bandung', 'name' => 'Bandung', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
+        'slug' => 'bandung', 'zone' => 'id-java', 'name' => 'Bandung', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
         'latitude' => -6.917500, 'longitude' => 107.619100, 'airport' => 'CGK',
         'tags' => ['nature', 'food', 'shopping', 'adventure', 'culture', 'history', 'family'],
         'best_months' => [6, 7, 8, 9],
@@ -144,7 +145,7 @@ return [
         ],
     ],
     [
-        'slug' => 'yogyakarta', 'name' => 'Yogyakarta', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
+        'slug' => 'yogyakarta', 'zone' => 'id-java', 'name' => 'Yogyakarta', 'region' => 'ID', 'timezone' => 'Asia/Jakarta',
         'latitude' => -7.795600, 'longitude' => 110.369500, 'airport' => 'YIA',
         'tags' => ['culture', 'history', 'food', 'nature', 'shopping', 'adventure'],
         'best_months' => [5, 6, 7, 8, 9],
@@ -160,7 +161,7 @@ return [
         ],
     ],
     [
-        'slug' => 'ubud', 'name' => 'Ubud', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
+        'slug' => 'ubud', 'zone' => 'id-bali', 'name' => 'Ubud', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
         'latitude' => -8.506900, 'longitude' => 115.262500, 'airport' => 'DPS',
         'tags' => ['culture', 'nature', 'food', 'adventure', 'shopping', 'history', 'family'],
         'best_months' => [5, 6, 7, 8, 9],
@@ -176,7 +177,7 @@ return [
         ],
     ],
     [
-        'slug' => 'lombok', 'name' => 'Lombok (Mataram)', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
+        'slug' => 'lombok', 'zone' => 'id-lombok', 'name' => 'Lombok (Mataram)', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
         'latitude' => -8.583300, 'longitude' => 116.116700, 'airport' => 'LOP',
         'tags' => ['beach', 'nature', 'adventure', 'culture', 'nightlife'],
         'best_months' => [5, 6, 7, 8, 9],
@@ -191,7 +192,7 @@ return [
         ],
     ],
     [
-        'slug' => 'labuan-bajo', 'name' => 'Labuan Bajo', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
+        'slug' => 'labuan-bajo', 'zone' => 'id-flores', 'name' => 'Labuan Bajo', 'region' => 'ID', 'timezone' => 'Asia/Makassar',
         'latitude' => -8.496400, 'longitude' => 119.887700, 'airport' => 'LBJ',
         'tags' => ['nature', 'beach', 'adventure', 'food'],
         'best_months' => [4, 5, 6, 7, 8, 9],
